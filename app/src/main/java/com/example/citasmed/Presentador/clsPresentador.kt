@@ -24,19 +24,3 @@ class clsPresentador(private val vista: MainActivity) {
                     "Paciente" -> "paciente"
                     else -> ""
                 }
-
-                if (resultado == null) {
-                    vista.mostrarMensaje("Usuario o contraseña incorrectos")
-                } else if (resultado.rol != rol) {
-                    vista.mostrarMensaje("Selecciona el perfil correcto")
-                } else {
-                    clsModelo.sesion = resultado
-                    vista.abrirVentana(perfil)
-                }
-
-            } catch (e: Exception) {
-                vista.mostrarMensaje(e.message ?: "Error desconocido")
-            }
-        }
-    }
-}
