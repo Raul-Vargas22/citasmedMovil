@@ -10,5 +10,5 @@ data class dataHorario(
     @SerialName("fecha") val fecha: String = "",
     @SerialName("hora") val hora: String = "",
     @SerialName("estado") val estado: Int = 0,
-    @SerialName("disponible") val disponible: Boolean = false
+    @SerialName("disponible") val disponible: Int = 0
 )

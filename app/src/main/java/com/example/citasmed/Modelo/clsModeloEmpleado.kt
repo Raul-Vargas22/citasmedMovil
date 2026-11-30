@@ -40,7 +40,7 @@ class clsModeloEmpleado {
     }
 
     suspend fun guardarPaciente(paciente: dataPacienteEmpleado?, datos: Map<String, String>) {
-        val respuesta: Response<JsonElement> = if (paciente == null) {
+        val respuesta: Response<JsonElement> =  if (paciente == null) {
             Retrofit.apiService.registrarPaciente(datos)
         } else {
             Retrofit.apiService.actualizarPaciente(datos + mapOf("id_paciente" to paciente.id.toString()))

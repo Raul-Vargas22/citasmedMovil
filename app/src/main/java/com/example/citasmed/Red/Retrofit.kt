@@ -17,7 +17,6 @@ object Retrofit {
     }
 
     val apiService: apiService by lazy {
-
         val contentType = "application/json".toMediaType()
 
         Retrofit.Builder()

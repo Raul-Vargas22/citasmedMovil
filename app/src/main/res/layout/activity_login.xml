@@ -32,7 +32,7 @@
             android:paddingEnd="25dp"
             android:paddingTop="30dp"
             android:paddingBottom="28dp"
-            android:background="@drawable/bg_login_card">
+            android:background="@drawable/citasmed_login_tarjeta">
 
             <ImageView
                 android:id="@+id/imgLogo"
@@ -92,7 +92,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_login_input"
+                android:background="@drawable/citasmed_login_campo"
                 android:hint="Paciente"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
@@ -116,7 +116,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_login_input"
+                android:background="@drawable/citasmed_login_campo"
                 android:hint="usuario@citasmed.mx"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
@@ -140,7 +140,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_login_input"
+                android:background="@drawable/citasmed_login_campo"
                 android:hint="••••••••"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
@@ -155,7 +155,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="17dp"
-                android:background="@drawable/bg_login_button"
+                android:background="@drawable/citasmed_login_boton"
                 android:text="Ingresar"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"

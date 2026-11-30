@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#EAF4FA"
-    tools:context=".vista.citasAsignadas">
+    tools:context=".vista.citasMedico">
 
     <ScrollView
         android:id="@+id/scrollCitas"
@@ -140,7 +140,7 @@
                         android:text="AL"
                         android:textColor="#50809A"
                         android:textSize="8sp"
-                        android:background="@drawable/cm_circulo_usuario" />
+                        android:background="@drawable/cm_avatar" />
 
                 </LinearLayout>
 
@@ -189,7 +189,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:orientation="vertical"
-                        android:background="@drawable/cm_tarjeta_estadistica"
+                        android:background="@drawable/cm_tarjeta"
                         android:paddingStart="10dp"
                         android:paddingEnd="10dp"
                         android:paddingTop="9dp"
@@ -238,7 +238,7 @@
                                 android:id="@+id/txtEstado1"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="@drawable/cm_estado_confirmada"
+                                android:background="@drawable/cm_etiqueta"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="8dp"
                                 android:paddingTop="4dp"
@@ -269,7 +269,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:orientation="vertical"
-                        android:background="@drawable/cm_tarjeta_estadistica"
+                        android:background="@drawable/cm_tarjeta"
                         android:paddingStart="10dp"
                         android:paddingEnd="10dp"
                         android:paddingTop="9dp"
@@ -318,7 +318,7 @@
                                 android:id="@+id/txtEstado2"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="@drawable/cm_estado_confirmada"
+                                android:background="@drawable/cm_etiqueta"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="8dp"
                                 android:paddingTop="4dp"
