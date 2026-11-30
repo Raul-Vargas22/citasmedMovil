@@ -140,7 +140,7 @@
                         android:text="AL"
                         android:textColor="#50809A"
                         android:textSize="8sp"
-                        android:background="@drawable/cm_circulo_usuario" />
+                        android:background="@drawable/cm_avatar" />
 
                 </LinearLayout>
 
@@ -193,7 +193,7 @@
                             android:layout_height="45dp"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:background="@drawable/cm_tarjeta_estadistica"
+                            android:background="@drawable/cm_tarjeta"
                             android:paddingStart="9dp"
                             android:paddingEnd="9dp">
 
@@ -237,7 +237,7 @@
                             android:layout_marginTop="7dp"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:background="@drawable/cm_tarjeta_estadistica"
+                            android:background="@drawable/cm_tarjeta"
                             android:paddingStart="9dp"
                             android:paddingEnd="9dp">
 
@@ -281,7 +281,7 @@
                             android:layout_marginTop="7dp"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:background="@drawable/cm_tarjeta_estadistica"
+                            android:background="@drawable/cm_tarjeta"
                             android:paddingStart="9dp"
                             android:paddingEnd="9dp">
 
@@ -335,7 +335,7 @@
                         android:layout_marginTop="8dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:background="@drawable/cm_opcion_menu"
+                        android:background="@drawable/cm_boton_secundario"
                         android:paddingStart="9dp"
                         android:paddingEnd="8dp">
 
@@ -372,7 +372,7 @@
                         android:layout_marginTop="7dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:background="@drawable/cm_opcion_menu"
+                        android:background="@drawable/cm_boton_secundario"
                         android:paddingStart="9dp"
                         android:paddingEnd="8dp">
 
@@ -409,7 +409,7 @@
                         android:layout_marginTop="7dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:background="@drawable/cm_opcion_menu"
+                        android:background="@drawable/cm_boton_secundario"
                         android:paddingStart="9dp"
                         android:paddingEnd="8dp">
 
