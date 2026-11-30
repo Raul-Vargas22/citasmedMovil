@@ -7,5 +7,7 @@ data class dataLogin(
     val token: String,
     val exito: Boolean,
     val apellidos: String = "",
-    val correo: String = ""
+    val correo: String = "",
+    val id_paciente: Int? = null,
+    val id_medico: Int? = null
 )

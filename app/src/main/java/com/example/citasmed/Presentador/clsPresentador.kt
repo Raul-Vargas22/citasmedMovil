@@ -24,3 +24,10 @@ class clsPresentador(private val vista: MainActivity) {
                     "Paciente" -> "paciente"
                     else -> ""
                 }
+
+            } catch (e: Exception) {
+                android.widget.Toast.makeText(vista, e.message ?: "Error al iniciar sesión", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+}

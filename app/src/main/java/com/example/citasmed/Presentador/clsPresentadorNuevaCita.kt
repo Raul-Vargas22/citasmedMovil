@@ -20,30 +20,21 @@ class clsPresentadorNuevaCita(private val vista: nuevaCitaPaciente) {
     fun cargarEspecialidades() {
         vista.lifecycleScope.launch {
             try {
-                val respuesta = modelo.consultarEspecialidades()
+                val datos = modelo.consultarEspecialidades()
 
-                if (respuesta.isSuccessful) {
-                    val datos = respuesta.body()
+                val ids = mutableListOf<String>()
+                val nombres = mutableListOf<String>()
 
-                    if (datos != null) {
-                        val ids = mutableListOf<String>()
-                        val nombres = mutableListOf<String>()
-
-                        for (especialidad in datos.jsonArray) {
-                            ids.add(especialidad.jsonObject["id_especialidad"]!!.jsonPrimitive.content)
-
-                            nombres.add(especialidad.jsonObject["nombre"]!!.jsonPrimitive.content)
-                        }
-
-                        val adaptador = ArrayAdapter(vista, android.R.layout.simple_spinner_item, nombres)
-
-                        adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-
-                        vista.mostrarEspecialidades(ids, adaptador)
-                    }
-                } else {
-                    Toast.makeText(vista, "No se pudieron cargar las especialidades", Toast.LENGTH_SHORT).show()
+                for (especialidad in datos) {
+                    ids.add(especialidad.id.toString())
+                    nombres.add(especialidad.nombre)
                 }
+
+                val adaptador = ArrayAdapter(vista, android.R.layout.simple_spinner_item, nombres)
+
+                adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+
+                vista.mostrarEspecialidades(ids, adaptador)
 
             } catch (e: Exception) {
                 Toast.makeText(vista, e.message ?: "Error al cargar especialidades", Toast.LENGTH_SHORT).show()
@@ -54,34 +45,25 @@ class clsPresentadorNuevaCita(private val vista: nuevaCitaPaciente) {
     fun cargarMedicos(idEspecialidad: String) {
         vista.lifecycleScope.launch {
             try {
-                val respuesta = modelo.consultarMedicos(idEspecialidad)
+                val datos = modelo.consultarMedicos(idEspecialidad)
 
-                if (respuesta.isSuccessful) {
-                    val datos = respuesta.body()
+                val ids = mutableListOf<String>()
+                val nombres = mutableListOf<String>()
 
-                    if (datos != null) {
-                        val ids = mutableListOf<String>()
-                        val nombres = mutableListOf<String>()
-
-                        for (medico in datos.jsonArray) {
-                            ids.add(medico.jsonObject["id_medico"]!!.jsonPrimitive.content)
-
-                            val nombre = medico.jsonObject["nombre"]!!.jsonPrimitive.content
-
-                            val apellidos = medico.jsonObject["apellidos"]!!.jsonPrimitive.content
-
-                            nombres.add("$nombre $apellidos")
-                        }
-
-                        val adaptador = ArrayAdapter(vista, android.R.layout.simple_spinner_item, nombres)
-
-                        adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-
-                        vista.mostrarMedicos(ids, adaptador)
-                    }
-                } else {
-                    Toast.makeText(vista, "No se pudieron cargar los médicos", Toast.LENGTH_SHORT).show()
+                for (medico in datos) {
+                    ids.add(medico.id.toString())
+                    nombres.add("${medico.nombre} ${medico.apellidos}")
                 }
+
+                val adaptador = ArrayAdapter(
+                    vista,
+                    android.R.layout.simple_spinner_item,
+                    nombres
+                )
+
+                adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+
+                vista.mostrarMedicos(ids, adaptador)
 
             } catch (e: Exception) {
                 Toast.makeText(vista, e.message ?: "Error al cargar médicos", Toast.LENGTH_SHORT).show()
@@ -91,38 +73,17 @@ class clsPresentadorNuevaCita(private val vista: nuevaCitaPaciente) {
     fun cargarHorarios(idMedico: String, fecha: String) {
         vista.lifecycleScope.launch {
             try {
-                val respuesta = modelo.consultarHorarios(idMedico, fecha)
-
-                if (respuesta.isSuccessful) {
-                    val datos = respuesta.body()
-
-                    if (datos != null) {
-                        val horarios = mutableListOf<String>()
-
-                        for (horario in datos.jsonArray) {
-                            horarios.add(horario.jsonObject["hora"]!!.jsonPrimitive.content)
-                        }
-
-                        val adaptador = ArrayAdapter(
-                            vista,
-                            android.R.layout.simple_spinner_item,
-                            horarios
-                        )
-
-                        adaptador.setDropDownViewResource(
-                            android.R.layout.simple_spinner_dropdown_item
-                        )
-
-                        vista.mostrarHorarios(adaptador)
-
-                        if (horarios.isEmpty()) {
-                            Toast.makeText(vista, "No hay horarios disponibles para esta fecha", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                } else {
-                    Toast.makeText(vista, "No se pudieron consultar los horarios", Toast.LENGTH_SHORT).show()
+                val datos = modelo.consultarHorarios(idMedico, fecha)
+                val horarios = mutableListOf<String>()
+                for (horario in datos) {
+                    horarios.add(horario.hora)
                 }
-
+                val adaptador = ArrayAdapter(vista, android.R.layout.simple_spinner_item, horarios)
+                adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                vista.mostrarHorarios(adaptador)
+                if (horarios.isEmpty()) {
+                    Toast.makeText(vista, "No hay horarios disponibles para esta fecha", Toast.LENGTH_SHORT).show()
+                }
             } catch (e: Exception) {
                 Toast.makeText(vista, e.message ?: "Error al consultar horarios", Toast.LENGTH_SHORT).show()
             }
@@ -132,28 +93,28 @@ class clsPresentadorNuevaCita(private val vista: nuevaCitaPaciente) {
     fun confirmarCita(idMedico: String, fecha: String, hora: String, motivo: String) {
         vista.lifecycleScope.launch {
             try {
-                val respuesta= modelo.registrarCita(idMedico, fecha, hora, motivo)
-                if (respuesta.isSuccessful){
+                val respuesta = modelo.registrarCita(
+                    idMedico, fecha, hora, motivo
+                )
+
+                if (respuesta.isSuccessful) {
                     val datos = respuesta.body()
-                    if (datos!= null){
-                        val resultado = datos.jsonObject
-                        val exito = resultado["exito"]!!.jsonPrimitive.content.toBoolean()
-                        val mensaje = resultado["mensaje"]!!.jsonPrimitive.content
-                        Toast.makeText(vista, mensaje, Toast.LENGTH_LONG).show()
-                        if (exito){
+
+                    if (datos != null) {
+                        Toast.makeText(vista, datos.mensaje, Toast.LENGTH_LONG).show()
+
+                        if (datos.exito) {
                             vista.finish()
                         }
-
                     }
-                }else{
-                    Toast.makeText(vista,"No se pudo registrar la cita. Codigo: ${respuesta.code()}", Toast.LENGTH_SHORT).show()
-
+                } else {
+                    Toast.makeText(vista, "No se pudo registrar la cita. Código: ${respuesta.code()}", Toast.LENGTH_SHORT).show()
                 }
-            } catch (e: Exception){
-                Toast.makeText(vista, e.message?: "Error al registrar su sita", Toast.LENGTH_SHORT).show()
+
+            } catch (e: Exception) {
+                Toast.makeText(vista, e.message ?: "Error al registrar la cita", Toast.LENGTH_SHORT).show()
             }
         }
-
     }
 
     fun reprogramarCita(idCita: Int, fecha: String, hora: String) {

@@ -60,7 +60,7 @@ class menuEmpleado : AppCompatActivity() {
             findViewById<TextView>(nombres[i]).setTextColor(color)
             findViewById<TextView>(iconos[i]).setTextColor(color)
         }
-     //   val nombre = clsModeloEmpleado.sesion?.nombre.orEmpty().trim()
+        val nombre = com.example.citasmed.Modelo.clsModelo.sesion?.nombre.orEmpty().trim()
         val iniciales = nombre.split(" ").filter { it.isNotBlank() }.take(2)
             .joinToString("") { it.take(1).uppercase() }
         if (iniciales.isNotBlank()) findViewById<TextView>(R.id.txtInicialesEmpleado).text = iniciales

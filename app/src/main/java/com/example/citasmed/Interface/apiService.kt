@@ -11,9 +11,11 @@ import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
 import retrofit2.http.POST
-import retrofit2.http.QueryMap
-import com.example.citasmed.Modelo.dataCitaPaciente
 import retrofit2.http.Query
+import retrofit2.Response
+import kotlinx.serialization.json.JsonElement
+import retrofit2.http.FieldMap
+import retrofit2.http.QueryMap
 
 interface apiService {
 
@@ -30,14 +32,18 @@ interface apiService {
 
     @GET("obtener_horarios.php")
     suspend fun obtenerHorarios(
-        @Query(value = "id_medico") idMedico: Int
+        @Query("id_medico") idMedico: Int,
+        @Query("fecha") fecha: String? = null
     ): List<dataHorario>
 
     @GET("obtener_medico.php")
     suspend fun obtenerMedico(
-        @Query(value = "medico_id") medicoId: Int
+        @Query("id_especialidad") idEspecialidad: Int
     ): List<dataDoctor>
-
+    @GET("obtener_medico.php")
+    suspend fun obtenerMedicoPorId(
+        @Query("id_medico") idMedico: Int
+    ): List<dataDoctor>
     @GET("obtener_paciente.php")
     suspend fun obtenerPaciente(
         @Query(value = "paciente_id") pacienteId: Int
@@ -51,17 +57,16 @@ interface apiService {
     suspend fun iniciarSesion(
         @Field("correo") correo: String,
         @Field("contrasena") contrasena: String
-    ): List<dataUsuarios>
+    ): Response<JsonElement>
 
     @FormUrlEncoded
     @POST("registrar_cita.php")
     suspend fun registrarCita(
-        @Field("id_paciente") idPaciente: Int,
         @Field("id_medico") idMedico: Int,
         @Field("fecha") fecha: String,
         @Field("hora") hora: String,
         @Field("motivo") motivo: String
-    ): dataRespuesta
+    ): Response<dataRespuesta>
 
     @FormUrlEncoded
     @POST("registrar_especialidad.php")
@@ -113,4 +118,55 @@ interface apiService {
         @Field("contrasena") contrasena: String,
         @Field("telefono") telefono: String
     ): dataRespuesta
+    @FormUrlEncoded
+    @POST("cancelar_cita.php")
+    suspend fun cancelarCita(
+        @Field("id_cita") idCita: Int
+    ): Response<JsonElement>
+
+    @FormUrlEncoded
+    @POST("modificar_cita.php")
+    suspend fun modificarCita(
+        @Field("id_cita") idCita: Int,
+        @Field("fecha") fecha: String,
+        @Field("hora") hora: String
+    ): Response<JsonElement>
+
+    @GET("obtener_citas.php")
+    suspend fun obtenerCitasDoctor(
+        @Query("id_medico") idMedico: Int
+    ): List<dataCita>
+    @GET("buscar_paciente.php")
+    suspend fun buscarPaciente(
+        @Query("buscar") texto: String
+    ): Response<JsonElement>
+    @FormUrlEncoded
+    @POST("actualizar_paciente.php")
+    suspend fun actualizarPaciente(
+        @Field("id_paciente") idPaciente: Int,
+        @Field("nombre") nombre: String,
+        @Field("apellidos") apellidos: String,
+        @Field("correo") correo: String,
+        @Field("curp") curp: String,
+        @Field("telefono") telefono: String,
+        @Field("fecha_nacimiento") fechaNacimiento: String
+    ): dataRespuesta
+    // Compatibilidad con el módulo de empleados
+
+    @GET("buscar_paciente.php")
+    suspend fun buscarPaciente(
+        @QueryMap parametros: Map<String, String>
+    ): Response<JsonElement>
+
+    @FormUrlEncoded
+    @POST("registrar_paciente.php")
+    suspend fun registrarPaciente(
+        @FieldMap datos: Map<String, String>
+    ): Response<JsonElement>
+
+    @FormUrlEncoded
+    @POST("actualizar_paciente.php")
+    suspend fun actualizarPaciente(
+        @FieldMap datos: Map<String, String>
+    ): Response<JsonElement>
 }
