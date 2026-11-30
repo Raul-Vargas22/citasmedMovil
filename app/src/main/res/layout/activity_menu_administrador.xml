@@ -9,18 +9,19 @@
     android:orientation="vertical"
     tools:context=".vista.menuAdministrador">
 
-    <include layout="@layout/cm_cabecera_empleado" />
+    <include
+        android:id="@+id/include"
+        layout="@layout/cm_cabecera_empleado" />
 
     <ScrollView
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginBottom="115dp"
-        android:layout_weight="1"
         android:fillViewport="false"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintStart_toStartOf="parent">
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -308,6 +309,7 @@
                     android:text=">"
                     android:textColor="#3280B1"
                     android:textSize="18sp" />
+
             </LinearLayout>
 
         </LinearLayout>

@@ -24,6 +24,7 @@ import androidx.core.view.setPadding
 import com.example.citasmed.Modelo.clsModelo
 import com.example.citasmed.Modelo.dataEspecialidadHorariosAdmin
 import com.example.citasmed.Modelo.dataMedicoAdmin
+import com.example.citasmed.Modelo.dataUsuariosAdmin
 import com.example.citasmed.Presentador.clsPresentadorAdmin
 import com.example.citasmed.R
 import kotlin.time.Duration
@@ -50,7 +51,7 @@ class menuAdministrador : AppCompatActivity() {
             R.id.labelNavEspecialidadesAdmin, R.id.labelNavUsuariosAdmin)
         val iconos = intArrayOf(R.id.iconNavInicioAdmin, R.id.iconNavMedicosAdmin,
             R.id.iconNavEspecialidadesAdmin, R.id.iconNavUsuarioAdmin)
-        for (i in 0..2) {
+        for (i in 0..3) {
             val color =
                 if (i == seccion) Color.parseColor("#2F80B7") else Color.parseColor("#8796A4")
             findViewById<TextView>(nombres[i]).setTextColor(color)
@@ -70,6 +71,7 @@ class menuAdministrador : AppCompatActivity() {
     private fun mostrarMedicos() {
         abrir(R.layout.activity_gestion_medicos_admin, 1)
         regresar()
+        findViewById<Button>(R.id.btnRegistrarMedicoAdmin).setOnClickListener { formularioMedico(null) }
         val buscar = findViewById<EditText>(R.id.txtBuscarMedicoEspec)
         val tarjetas = intArrayOf(R.id.tarjetaMedicoAdmin1, R.id.tarjetaMedicoAdmin2, R.id.tarjetaMedicoAdmin3)
         val nombres = arrayOf("elena ramírez medicina general", "luis méndez cardiología", "carlos sánchez pediatría")
@@ -263,11 +265,24 @@ class menuAdministrador : AppCompatActivity() {
                 when (idTarjeta) {
                     R.id.tarjetaPaciente -> abrirPermisosRol("Paciente")
                     R.id.tarjetaEmpleado -> abrirPermisosRol("Empleado")
-                    R.id.tarjetaMedico -> abrirPermisosRol("Medico")
+                    R.id.tarjetaMedicoAdmin1 -> abrirPermisosRol("Medico")
                     R.id.tarjetaAdmin -> abrirPermisosRol("Administrador")
                 }
             }
         }
+    }
+    private fun mostrarDetalleRol(rol: String, lista: List<dataUsuariosAdmin>) {
+        val detalle = if (lista.isEmpty()) {
+            "No hay usuarios registrados con el rol $rol."
+        } else {
+            lista.joinToString("\n") { "• ${it.nombre} (${it.rol})" }
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Usuarios - $rol")
+            .setMessage(detalle)
+            .setPositiveButton("Aceptar", null)
+            .show()
     }
     private fun abrirPermisosRol(rol: String) {
         AlertDialog.Builder(this)
@@ -276,4 +291,5 @@ class menuAdministrador : AppCompatActivity() {
             .setPositiveButton("Aceptar", null)
             .show()
     }
+
 }

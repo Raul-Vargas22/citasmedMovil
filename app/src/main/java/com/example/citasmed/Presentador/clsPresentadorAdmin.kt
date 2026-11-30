@@ -7,18 +7,10 @@ import com.example.citasmed.Modelo.dataMedicoAdmin
 class clsPresentadorAdmin {
     private val modeloAdmin = clsModeloAdmin()
 
-    private val medicosAdmin = mutableListOf(
-        dataMedicoAdmin(1, "Dra. Elena Ramírez", "Medicina general", "Lun a Vie · 9:00-14:00"),
-        dataMedicoAdmin(2, "Dr. Luis Méndez", "Cardiología", "Lun a Vie · 9:00-14:00"),
-        dataMedicoAdmin(3, "Dr. Carlos Sánchez", "Pediatría", "Lun a Vie · 9:00-14:00")
-    )
-
-    fun guardarMedico(
-        id: Int?,
-        nombre: String,
-        especialidad: String,
-        horario: String
-    ): String? {
+    fun buscarMedicos(texto: String): List<dataMedicoAdmin>{
+        return modeloAdmin.buscarMedicos_admin(texto)
+    }
+    fun guardarMedico(id: Int?, nombre: String, especialidad: String, horario: String): String? {
         val nombreLimpio = nombre.trim()
         val especialidadLimpia = especialidad.trim()
         val horarioLimpio = horario.trim()
@@ -32,34 +24,13 @@ class clsPresentadorAdmin {
         if (horarioLimpio.length < 3) {
             return "Escriba un horario válido"
         }
-
-        if (id == null) {
-            val nuevoId = (medicosAdmin.maxOfOrNull { it.id } ?: 0) + 1
-            medicosAdmin.add(
-                dataMedicoAdmin(
-                    id = nuevoId,
-                    nombre = nombreLimpio,
-                    especialidad = especialidadLimpia,
-                    horario = horarioLimpio
-                )
-            )
-        } else {
-            val indice = medicosAdmin.indexOfFirst { it.id == id }
-            if (indice != -1) {
-                medicosAdmin[indice] = dataMedicoAdmin(
-                    id = id,
-                    nombre = nombreLimpio,
-                    especialidad = especialidadLimpia,
-                    horario = horarioLimpio
-                )
-            }
+        if (id == null){
+            modeloAdmin.registrarMedico(nombreLimpio, especialidadLimpia, horarioLimpio)
         }
-
+        else{
+            modeloAdmin.editarMedico(id,especialidadLimpia, horarioLimpio)
+        }
         return null
-    }
-
-    fun obtenerMedicos(): List<dataMedicoAdmin> {
-        return medicosAdmin.toList()
     }
     private val especialidadesHorarios = mutableListOf(
         dataEspecialidadHorariosAdmin(1, "Cardiología", "Lun - Vie · 08:00 - 14:00"),
