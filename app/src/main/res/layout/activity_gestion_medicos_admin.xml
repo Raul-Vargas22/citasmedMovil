@@ -99,15 +99,16 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/txtNombreMedicoAdmin1"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Dra. Elena Ramírez"
+                            android:text="-"
                             android:textColor="#263F4F"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/textView28"
+                            android:id="@+id/txtEspecialidadMedicoAdmin1"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -116,6 +117,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/txtHorarioMedicoAdmin1"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
@@ -159,16 +161,16 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/textView30"
+                            android:id="@+id/txtNombreMedicoAdmin2"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Dr. Luis Méndez"
+                            android:text="-"
                             android:textColor="#263F4F"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/textView32"
+                            android:id="@+id/txtEspecialidadMedicoAdmin2"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -177,7 +179,7 @@
                             android:textSize="12sp" />
 
                         <TextView
-                            android:id="@+id/textView33"
+                            android:id="@+id/txtHorarioMedicoAdmin2"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
@@ -222,16 +224,16 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/textView36"
+                            android:id="@+id/txtNombreMedicoAdmin3"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Dr. Carlos Sánchez"
+                            android:text="-"
                             android:textColor="#263F4F"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/textView37"
+                            android:id="@+id/txtEspecialidadMedicoAdmin3"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -240,7 +242,7 @@
                             android:textSize="12sp" />
 
                         <TextView
-                            android:id="@+id/textView38"
+                            android:id="@+id/txtHorarioMedicoAdmin3"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"

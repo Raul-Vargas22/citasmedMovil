@@ -1,35 +1,36 @@
 package com.example.citasmed.Modelo
-
+import com.example.citasmed.Red.Retrofit
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import retrofit2.Response
+import kotlinx.serialization.json.JsonElement
 class clsModeloAdmin {
-    private val modelo = clsModeloAdmin()
-
-    private val medicosAdm = mutableListOf(
-        dataMedicoAdmin(1, "Elena Ramirez", "Medicina generaL","Lun a Vie- 9:00-14:00"),
-        dataMedicoAdmin(2,  "Dr. Luis Mendez", "Cardiologia", "Lun a Vie- 9:00-14:00"),
-        dataMedicoAdmin(3, "Dr. Carlos Sanchez", "Pediatra", "Lun a Vie- 9:00-14:00")
-    )
-
-    fun buscarMedicos_admin(texto: String): List<dataMedicoAdmin>{
-        val busqueda = texto.trim()
-        return medicosAdm.filter{
-            it.nombre.contains(busqueda, ignoreCase = true ) || it.especialidad.contains(busqueda)
+    private fun campo(datos: JsonObject, nombre: String): String {
+        val valor = datos[nombre]
+        return if (valor == null || valor is JsonNull) "" else (valor as? JsonPrimitive)?.content.orEmpty()
+    }
+    suspend fun buscarMedicos(texto: String): List<dataMedicoAdmin> {
+        val respuesta = Retrofit.apiService.buscarMedicos(mapOf("buscar" to texto.trim()))
+        if (!respuesta.isSuccessful) {
+            throw IllegalStateException("No se pudieron consultar médicos (HTTP ${respuesta.code()})")
         }
-    }
-    fun registrarMedico(nombre: String, especilidad: String, horario: String){
-        val nuevoId = (medicosAdm.maxOfOrNull { it.id }?: 0)+1
-        medicosAdm.add(dataMedicoAdmin(nuevoId, nombre, especilidad, horario))
-    }
-    fun editarMedico(id: Int, especilidad: String, horario: String): Boolean{
-        val indice = medicosAdm.indexOfFirst{ it.id == id}
-        if (indice == -1)return false
+        val lista = respuesta.body() as? JsonArray
+            ?: throw IllegalStateException("No se pudieron leer los médicos")
 
-        val actual = medicosAdm[indice]
-        medicosAdm[indice] = dataMedicoAdmin(
-            id = actual.id,
-            nombre = actual.nombre,
-            especialidad = actual.especialidad.trim(),
-            horario = actual.horario.trim()
-        )
-        return true
+        return lista.mapNotNull { elemento ->
+            val medico = elemento as? JsonObject ?: return@mapNotNull null
+            val id = campo(datos = medico, nombre = "id_medico").toIntOrNull() ?: return@mapNotNull null
+            dataMedicoAdmin(
+                id = id,
+                nombre = campo(datos = medico, nombre = "nombre"),
+                apellidos = campo(datos = medico, nombre = "apellidos"),
+                especialidad = campo(datos = medico, nombre = "especialidad"),
+                horario = campo(datos = medico, nombre = "horario")
+            )
+        }
     }
 }

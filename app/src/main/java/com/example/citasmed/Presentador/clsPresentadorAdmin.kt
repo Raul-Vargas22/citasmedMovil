@@ -3,34 +3,45 @@ package com.example.citasmed.Presentador
 import com.example.citasmed.Modelo.clsModeloAdmin
 import com.example.citasmed.Modelo.dataEspecialidadHorariosAdmin
 import com.example.citasmed.Modelo.dataMedicoAdmin
+import com.example.citasmed.Modelo.dataPacienteEmpleado
 
 class clsPresentadorAdmin {
     private val modeloAdmin = clsModeloAdmin()
 
-    fun buscarMedicos(texto: String): List<dataMedicoAdmin>{
-        return modeloAdmin.buscarMedicos_admin(texto)
-    }
-    fun guardarMedico(id: Int?, nombre: String, especialidad: String, horario: String): String? {
+    suspend fun buscarMedicos(texto: String): List<dataMedicoAdmin> =
+        modeloAdmin.buscarMedicos(texto)
+
+    suspend fun guardarMedico(
+        medico: dataMedicoAdmin?,
+        nombre: String,
+        apellidos: String,
+        especialidad: String,
+        horario: String
+    ): String? {
         val nombreLimpio = nombre.trim()
+        val apellidosLimpios = apellidos.trim()
         val especialidadLimpia = especialidad.trim()
         val horarioLimpio = horario.trim()
 
-        if (nombreLimpio.length < 3) {
-            return "Escriba un nombre válido"
+        if (nombreLimpio.length < 2) return "Escribe un nombre válido"
+        if (medico == null && apellidosLimpios.length < 2) return "Escribe los apellidos"
+        if (especialidadLimpia.length < 3) return "Escribe una especialidad válida"
+        if (horarioLimpio.length < 3) return "Escribe un horario válido"
+
+        return try {
+            modeloAdmin.guardarMedico(
+                medico,
+                mapOf(
+                    "nombre" to nombreLimpio,
+                    "apellidos" to apellidosLimpios,
+                    "especialidad" to especialidadLimpia,
+                    "horario" to horarioLimpio
+                )
+            )
+            null
+        } catch (e: Exception) {
+            e.message ?: "No se pudo guardar"
         }
-        if (especialidadLimpia.length < 3) {
-            return "Escriba una especialidad válida"
-        }
-        if (horarioLimpio.length < 3) {
-            return "Escriba un horario válido"
-        }
-        if (id == null){
-            modeloAdmin.registrarMedico(nombreLimpio, especialidadLimpia, horarioLimpio)
-        }
-        else{
-            modeloAdmin.editarMedico(id,especialidadLimpia, horarioLimpio)
-        }
-        return null
     }
     private val especialidadesHorarios = mutableListOf(
         dataEspecialidadHorariosAdmin(1, "Cardiología", "Lun - Vie · 08:00 - 14:00"),

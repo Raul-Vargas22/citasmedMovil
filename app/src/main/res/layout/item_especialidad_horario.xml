@@ -25,19 +25,19 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/txtInfo"
+                android:id="@+id/txtNombreEspec"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TextView"
+                android:text="-"
                 android:textColor="#263F4F"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/txtDatosEspHor"
+                android:id="@+id/txtDescripcionEspec"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TextView"
+                android:text="-"
                 android:textColor="#7E91A1"
                 android:textSize="12sp" />
 

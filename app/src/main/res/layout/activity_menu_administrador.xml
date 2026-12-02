@@ -17,10 +17,10 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:fillViewport="false"
-        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
 
         <LinearLayout
@@ -92,9 +92,10 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/txtResumenCitasAdmin"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="8"
+                            android:text="-"
                             android:textColor="#274456"
                             android:textSize="22sp"
                             android:textStyle="bold" />
@@ -142,10 +143,10 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/textView19"
+                            android:id="@+id/txtResumenMedicosAdmin"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="4"
+                            android:text="-"
                             android:textColor="#274456"
                             android:textSize="22sp"
                             android:textStyle="bold" />
@@ -192,10 +193,10 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/textView21"
+                            android:id="@+id/txtResumenEspecialidadesAdmin"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="4"
+                            android:text="-"
                             android:textColor="#274456"
                             android:textSize="22sp"
                             android:textStyle="bold" />
