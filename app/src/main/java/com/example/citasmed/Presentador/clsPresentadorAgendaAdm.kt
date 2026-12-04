@@ -1,28 +1,27 @@
 package com.example.citasmed.Presentador
 
-import com.example.citasmed.Modelo.clsModeloAdmin
 import com.example.citasmed.Modelo.clsModeloAgendaAdmin
-import com.example.citasmed.Modelo.dataCitaActivasAdm
-import com.example.citasmed.Modelo.dataEspecialidadHorariosAdmin
+import com.example.citasmed.Modelo.dataCita
+import com.example.citasmed.Modelo.dataDoctor
+import com.example.citasmed.Modelo.dataEspecialidad
 
 class clsPresentadorAgendaAdm {
     private val agenda = clsModeloAgendaAdmin()
-    private val modeloAdmin: clsModeloAdmin = clsModeloAdmin()
 
-    suspend fun citas(filtro: String = ""): List<dataCitaActivasAdm> {
-        return agenda.consultarCitas(filtro)
+    suspend fun citas(): List<dataCita> {
+        return agenda.obtenerCitas()
     }
 
-    suspend fun medicos(): List<dataMedicoAdmin>{
+    suspend fun medicos(): List<dataDoctor>{
         return agenda.consultarMedicos()
     }
 
-    suspend fun especialidadesHorarios(): List<dataEspecialidadHorariosAdmin> {
+    suspend fun especialidadesHorarios(): List<dataEspecialidad> {
         return agenda.consultarEspecialidadesHorarios()
     }
 
     suspend fun guardarEspecialidadHorario(
-        especialidad: dataEspecialidadHorariosAdmin?,
+        especialidad: dataEspecialidad?,
         nombre: String,
         descripcion: String,
     ): String? {

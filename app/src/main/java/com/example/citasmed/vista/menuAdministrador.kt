@@ -23,7 +23,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.citasmed.Modelo.dataDoctor
 import com.example.citasmed.Modelo.dataEspecialidad
-import com.example.citasmed.Modelo.dataEspecialidadHorariosAdmin
 import com.example.citasmed.Modelo.dataUsuariosAdmin
 import com.example.citasmed.Presentador.clsPresentadorAdmin
 import com.example.citasmed.Presentador.clsPresentadorAgendaAdm
@@ -45,7 +44,7 @@ class menuAdministrador : AppCompatActivity() {
     private var solicitudCitas: Job?= null
     private var solicitudMedicos: Job? = null
     private var solicitudEspecialidades: Job?=null
-    private var listaEspecHorariosAdmin: List<dataEspecialidadHorariosAdmin> = emptyList()
+    private var listaEspecHorariosAdmin: List<dataEspecialidad> = emptyList()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var pantalla = 0
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -327,7 +326,7 @@ class menuAdministrador : AppCompatActivity() {
             contenedor.addView(vista)
         }
     }
-    private fun formularioEspecHorario(especHorario: dataEspecialidadHorariosAdmin?) {
+    private fun formularioEspecHorario(especHorario: dataEspecialidad?) {
         val contenedor = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((20), (5), (20), 0)

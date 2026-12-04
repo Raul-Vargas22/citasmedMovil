@@ -2,7 +2,7 @@ package com.example.citasmed.Presentador
 
 import com.example.citasmed.Modelo.clsModeloAdmin
 import com.example.citasmed.Modelo.dataDoctor
-import com.example.citasmed.Modelo.dataEspecialidadHorariosAdmin
+import com.example.citasmed.Modelo.dataEspecialidad
 
 class clsPresentadorAdmin {
     private val modeloAdmin = clsModeloAdmin()
@@ -45,8 +45,8 @@ class clsPresentadorAdmin {
         }
     }
     private val especialidadesHorarios = mutableListOf(
-        dataEspecialidadHorariosAdmin(1, "Cardiología", "Lun - Vie · 08:00 - 14:00"),
-        dataEspecialidadHorariosAdmin(2, "Pediatría", "Mar - Jue · 10:00 - 16:00")
+        dataEspecialidad(1, "Cardiología", "No se xd"),
+        dataEspecialidad(2, "Pediatría", "Sepa la bola xd")
     )
 
     fun guardarEspecHorarios(id: Int?, nombre: String, descripcion: String): String {
@@ -67,19 +67,19 @@ class clsPresentadorAdmin {
         return "Guardado correctamente"
     }
 
-    fun obtenerEspecialidades(): List<dataEspecialidadHorariosAdmin> {
+    fun obtenerEspecialidades(): List<dataEspecialidad> {
         return especialidadesHorarios.toList()
     }
 
     fun agregarEspecialidad(nombre: String, descripcion: String) {
         val nuevoId = (especialidadesHorarios.maxOfOrNull { it.id } ?: 0) + 1
-        especialidadesHorarios.add(dataEspecialidadHorariosAdmin(nuevoId, nombre, descripcion))
+        especialidadesHorarios.add(dataEspecialidad(nuevoId, nombre, descripcion))
     }
 
     fun actualizarEspecialidad(id: Int, nombre: String, descripcion: String) {
         val index = especialidadesHorarios.indexOfFirst { it.id == id }
         if (index != -1) {
-            especialidadesHorarios[index] = dataEspecialidadHorariosAdmin(id, nombre, descripcion)
+            especialidadesHorarios[index] = dataEspecialidad(id, nombre, descripcion)
         }
     }
 }
