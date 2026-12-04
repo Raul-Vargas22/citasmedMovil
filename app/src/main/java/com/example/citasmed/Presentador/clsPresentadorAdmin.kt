@@ -1,32 +1,31 @@
 package com.example.citasmed.Presentador
 
 import com.example.citasmed.Modelo.clsModeloAdmin
+import com.example.citasmed.Modelo.dataDoctor
 import com.example.citasmed.Modelo.dataEspecialidadHorariosAdmin
-import com.example.citasmed.Modelo.dataMedicoAdmin
-import com.example.citasmed.Modelo.dataPacienteEmpleado
 
 class clsPresentadorAdmin {
     private val modeloAdmin = clsModeloAdmin()
 
-    suspend fun buscarMedicos(texto: String): List<dataMedicoAdmin> =
+    suspend fun buscarMedicos(texto: String): List<dataDoctor> =
         modeloAdmin.buscarMedicos(texto)
 
     suspend fun guardarMedico(
-        medico: dataMedicoAdmin?,
+        medico: dataDoctor?,
         nombre: String,
-        apellidos: String,
+        apellidos: String = "",
         especialidad: String,
-        horario: String
+        consultorio: String
     ): String? {
         val nombreLimpio = nombre.trim()
         val apellidosLimpios = apellidos.trim()
         val especialidadLimpia = especialidad.trim()
-        val horarioLimpio = horario.trim()
+        val consultorioLimpio = consultorio.trim()
 
         if (nombreLimpio.length < 2) return "Escribe un nombre válido"
         if (medico == null && apellidosLimpios.length < 2) return "Escribe los apellidos"
         if (especialidadLimpia.length < 3) return "Escribe una especialidad válida"
-        if (horarioLimpio.length < 3) return "Escribe un horario válido"
+        if (consultorioLimpio.length < 3) return "Escribe un consultorio válido"
 
         return try {
             modeloAdmin.guardarMedico(
@@ -35,10 +34,12 @@ class clsPresentadorAdmin {
                     "nombre" to nombreLimpio,
                     "apellidos" to apellidosLimpios,
                     "especialidad" to especialidadLimpia,
-                    "horario" to horarioLimpio
+                    "consultorio" to consultorioLimpio
                 )
             )
             null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.message ?: "No se pudo guardar"
         }

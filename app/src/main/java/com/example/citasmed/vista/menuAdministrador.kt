@@ -1,25 +1,29 @@
 package com.example.citasmed.vista
 
 import android.content.res.ColorStateList
+import android.os.Bundle
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.os.Bundle
+import com.example.citasmed.Red.Retrofit as RedRetrofit
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.example.citasmed.Modelo.dataDoctor
+import com.example.citasmed.Modelo.dataEspecialidad
 import com.example.citasmed.Modelo.dataEspecialidadHorariosAdmin
-import com.example.citasmed.Modelo.dataMedicoAdmin
 import com.example.citasmed.Modelo.dataUsuariosAdmin
 import com.example.citasmed.Presentador.clsPresentadorAdmin
 import com.example.citasmed.Presentador.clsPresentadorAgendaAdm
@@ -37,11 +41,10 @@ class menuAdministrador : AppCompatActivity() {
 
     private val presentadorAdmin = clsPresentadorAdmin()
     private val agendaAdm = clsPresentadorAgendaAdm()
-    private var listagestion_medicos_admin: List<dataMedicoAdmin> = emptyList()
+    private var listagestion_medicos_admin: List<dataDoctor> = emptyList()
     private var solicitudCitas: Job?= null
     private var solicitudMedicos: Job? = null
     private var solicitudEspecialidades: Job?=null
-
     private var listaEspecHorariosAdmin: List<dataEspecialidadHorariosAdmin> = emptyList()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var pantalla = 0
@@ -50,13 +53,12 @@ class menuAdministrador : AppCompatActivity() {
         mostrarInicio()
     }
     private fun abrir(layout: Int, seccion: Int) {
-        if(seccion!= 1) solicitudCitas?.cancel()
+        if(seccion!= 0) solicitudCitas?.cancel()
         if(seccion!=2) solicitudMedicos?.cancel()
         if(seccion!=3) solicitudEspecialidades?.cancel()
         pantalla = seccion
         setContentView(layout)
         findViewById<TextView>(R.id.txtCerrarSesionEmpleado).setOnClickListener {
-            clsPresentadorAdmin.session = null
             finish()
         }
         findViewById<LinearLayout>(R.id.navInicioAdmin).setOnClickListener { mostrarInicio() }
@@ -113,44 +115,47 @@ class menuAdministrador : AppCompatActivity() {
             }
 
             try {
-                val respuesta =
-                    com.example.citasmed.Modelo.Retrofit.apiservice.obtenerEspecialidades()
-                val json = respuesta.body() as? kotlinx.serialization.json.JsonArray
-                if (pantalla == 0 && respuesta.isSuccessful && json != null) {
+                val especialidades = RedRetrofit.apiService.obtenerEspecialidades()
+                if (pantalla == 0) {
                     findViewById<TextView>(R.id.txtResumenEspecialidadesAdmin).text =
-                        json.size.toString()
+                        especialidades.size.toString()
                 }
             } catch (_: Exception) {
                 /* Se mantiene el valor anterior */
             }
         }
     }
-    private fun mostrarMedicos() {
-        abrir(R.layout.activity_gestion_medicos_admin, 1)
+    private fun mostrarMedicos(medicos: List<dataDoctor> = emptyList()) {
+        abrir(layout = R.layout.activity_gestion_medicos_admin, seccion = 1)
         regresar()
         findViewById<Button>(R.id.btnRegistrarMedicoAdmin).setOnClickListener { formularioMedico(null) }
+
         val buscar = findViewById<EditText>(R.id.txtBuscarMedicoEspec)
-        val tarjetas = intArrayOf(R.id.tarjetaMedicoAdmin1, R.id.tarjetaMedicoAdmin2, R.id.tarjetaMedicoAdmin3)
-        val nombres = arrayOf("elena ramírez medicina general", "luis méndez cardiología", "carlos sánchez pediatría")
+        val tarjetas = intArrayOf(
+            R.id.tarjetaMedicoAdmin1,
+            R.id.tarjetaMedicoAdmin2,
+            R.id.tarjetaMedicoAdmin3
+        )
+
+        for (i in tarjetas.indices) {
+            val tarjeta = findViewById<View>(tarjetas[i])
+            if (i < medicos.size) {
+                val doc = medicos[i]
+                tarjeta.visibility = View.VISIBLE
+                // Aquí rellenas los TextView de cada tarjeta con doc.nombre, doc.apellidos, doc.especialidad, etc.
+            } else {
+                tarjeta.visibility = View.GONE
+            }
+        }
+
         buscar.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int
-            ) {}
-            override fun onTextChanged(
-                s: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int
-            ) {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val busqueda = s?.toString()?.trim().orEmpty()
-                for (i in tarjetas.indices) {
-                    val tarjeta = findViewById<View>(tarjetas[i])
-                    val coincide = busqueda.isEmpty() || nombres[i].contains(busqueda, ignoreCase = true)
-                    tarjeta.visibility = if (coincide) View.VISIBLE else View.GONE
-                }
+                cargarMedicos(busqueda)
             }
             override fun afterTextChanged(s: Editable?) {}
         })
-        cargarMedicos()
     }
     private fun pintarMedicos(filtro: String) {
         val consulta = filtro.trim()
@@ -158,9 +163,9 @@ class menuAdministrador : AppCompatActivity() {
             listagestion_medicos_admin
         } else {
             listagestion_medicos_admin.filter { medico ->
-                medico.nombreCompleto.contains(consulta, ignoreCase = true) ||
+                medico.nombre.contains(consulta, ignoreCase = true) ||
                         medico.especialidad.contains(consulta, ignoreCase = true) ||
-                        medico.horario.contains(consulta, ignoreCase = true)
+                        medico.consultorio.contains(consulta, ignoreCase = true)
             }
         }
 
@@ -192,9 +197,9 @@ class menuAdministrador : AppCompatActivity() {
                 tarjeta.visibility = View.GONE
             } else {
                 tarjeta.visibility = View.VISIBLE
-                findViewById<TextView>(nombresId[i]).text = medico.nombreCompleto
+                findViewById<TextView>(nombresId[i]).text = medico.nombre
                 findViewById<TextView>(especialidadesId[i]).text = medico.especialidad
-                findViewById<TextView>(horariosId[i]).text = medico.horario
+                findViewById<TextView>(horariosId[i]).text = medico.consultorio
                 tarjeta.setOnClickListener { formularioMedico(medico) }
             }
         }
@@ -219,55 +224,11 @@ class menuAdministrador : AppCompatActivity() {
             }
         }
     }
-    private fun mostrarListaEspecHorarios(){
+    private fun mostrarListaEspecHorarios() {
         val lista = findViewById<LinearLayout>(R.id.contenedorEspecialidadesHorarios)
         lista.removeAllViews()
+
         val registros = presentadorAdmin.obtenerEspecialidades()
-        for (registros in registros) {
-            val fila = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding((12), (12), (12), (12))
-                background = GradientDrawable().apply {
-                    setColor(Color.WHITE)
-                    cornerRadius =  (15).toFloat()
-                    setStroke((1), Color.parseColor("#DFEAF1"))
-                }
-            }
-
-            val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT)
-            params.bottomMargin = (10)
-
-            val datos = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            val p = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-
-            datos.addView(TextView(this).apply {
-                text = "◉  ${registros.nombre}"
-                textSize = 15f
-                setTextColor(Color.parseColor("#273F50"))
-                setTypeface(null, Typeface.BOLD)
-            })
-
-            datos.addView(TextView(this).apply {
-                text = "     ${registros.descripcion}"
-                textSize = 12f
-                setTextColor(Color.parseColor("#80919F"))
-            })
-            fila.addView(datos, p)
-            val boton = Button(this).apply {
-                text = "Actualizar"
-                isAllCaps = false
-                textSize = 11f
-                minHeight = 40
-                setTextColor(Color.parseColor("#2F80B7"))
-                backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E7F3FB"))
-                setOnClickListener { formularioEspecHorario(registros) }
-            }
-
-            fila.addView(boton)
-            lista.addView(fila, params)
-        }
 
         if (registros.isEmpty()) {
             lista.addView(TextView(this).apply {
@@ -275,6 +236,58 @@ class menuAdministrador : AppCompatActivity() {
                 textSize = 14f
                 setTextColor(Color.parseColor("#7A8F9E"))
             })
+            return
+        }
+
+        for (item in registros) {
+            val fila = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(12, 12, 12, 12)
+                background = GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = 15f
+                    setStroke(1, Color.parseColor("#DFEAF1"))
+                }
+            }
+
+            val params = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = 10
+            }
+
+            val datos = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val p = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+
+            datos.addView(TextView(this).apply {
+                text = "◉  ${item.nombre}"
+                textSize = 15f
+                setTextColor(Color.parseColor("#273F50"))
+                setTypeface(null, Typeface.BOLD)
+            })
+
+            datos.addView(TextView(this).apply {
+                text = "     ${item.descripcion}"
+                textSize = 12f
+                setTextColor(Color.parseColor("#80919F"))
+            })
+
+            fila.addView(datos, p)
+
+            val boton = Button(this).apply {
+                text = "Actualizar"
+                isAllCaps = false
+                textSize = 11f
+                minHeight = 40
+                setTextColor(Color.parseColor("#2F80B7"))
+                backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E7F3FB"))
+                setOnClickListener { formularioEspecHorario(item) }
+            }
+
+            fila.addView(boton)
+            lista.addView(fila, params)
         }
     }
 
@@ -288,7 +301,7 @@ class menuAdministrador : AppCompatActivity() {
         solicitudEspecialidades?.cancel()
         solicitudEspecialidades = scope.launch {
             try {
-                listaEspecHorariosAdmin() = agendaAdm.especialidadesHorarios()
+                listaEspecHorariosAdmin = agendaAdm.especialidadesHorarios()
                 if (pantalla == 2) pintarEspecHorarios()
             } catch (e: CancellationException) {
                 throw e
@@ -304,7 +317,7 @@ class menuAdministrador : AppCompatActivity() {
         contenedor.removeAllViews()
 
         val inflater = LayoutInflater.from(this)
-        mostrarListaEspecHorarios().forEach { item ->
+        presentadorAdmin.obtenerEspecialidades().forEach { item ->
             val vista = inflater.inflate(R.layout.item_especialidad_horario, contenedor, false)
             vista.findViewById<TextView>(R.id.txtNombreEspec).text = item.nombre
             vista.findViewById<TextView>(R.id.txtDescripcionEspec).text = item.descripcion
@@ -351,7 +364,7 @@ class menuAdministrador : AppCompatActivity() {
         }
         dialogo.show()
     }
-    private fun formularioMedico(medico: dataMedicoAdmin?) {
+    private fun formularioMedico(medico: dataDoctor?) {
         val contenedor = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((20), (5), (20), 0)
@@ -364,23 +377,19 @@ class menuAdministrador : AppCompatActivity() {
             setText(medico?.nombre.orEmpty())
         }
 
-        val especialidad = EditText(this).apply {
-            hint = "Especialidad"
-            setSingleLine(true)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            setText(medico?.especialidad.orEmpty())
-        }
+        val spinnerEspecialidad = Spinner(this)
+        var especialidades = emptyList<dataEspecialidad>()
 
-        val horario = EditText(this).apply {
-            hint = "Horario (ej. Lun a Vie · 9:00-14:00)"
+        val consultorio = EditText(this).apply {
+            hint = "Consultorio"
             setSingleLine(true)
             inputType = InputType.TYPE_CLASS_TEXT
-            setText(medico?.horario.orEmpty())
+            setText(medico?.consultorio.orEmpty())
         }
 
         contenedor.addView(nombre)
-        contenedor.addView(especialidad)
-        contenedor.addView(horario)
+        contenedor.addView(spinnerEspecialidad)
+        contenedor.addView(consultorio)
 
         val dialogo = AlertDialog.Builder(this)
             .setTitle(if (medico == null) "Registrar médico" else "Actualizar médico")
@@ -390,21 +399,55 @@ class menuAdministrador : AppCompatActivity() {
             .create()
 
         dialogo.setOnShowListener {
+            scope.launch {
+                try {
+                    especialidades = RedRetrofit.apiService.obtenerEspecialidades()
+                    val nombresEspecialidades = especialidades.map { it.nombre }
+                    spinnerEspecialidad.adapter = ArrayAdapter(
+                        this@menuAdministrador,
+                        android.R.layout.simple_spinner_dropdown_item,
+                        nombresEspecialidades
+                    )
+                    if (medico != null) {
+                        val idx = especialidades.indexOfFirst {
+                            it.nombre.equals(medico.especialidad, ignoreCase = true)
+                        }
+                        if (idx >= 0) spinnerEspecialidad.setSelection(idx)
+                    }
+                } catch (_: Exception) {
+                    Toast.makeText(
+                        this@menuAdministrador,
+                        "No se pudieron cargar las especialidades",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+
             dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val especialidadElegida = especialidades.getOrNull(spinnerEspecialidad.selectedItemPosition)
+                if (especialidadElegida == null) {
+                    Toast.makeText(
+                        this@menuAdministrador,
+                        "Selecciona una especialidad",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setOnClickListener
+                }
+
                 scope.launch {
                     val error = presentadorAdmin.guardarMedico(
                         medico = medico,
-                        nombre = nombre.text.toString(),
-                        apellidos = apellidos.text.toString(),
-                        especialidad = especialidad.text.toString(),
-                        horario = horario.text.toString()
+                        nombre = nombre.text.toString().trim(),
+                        especialidad = especialidadElegida.nombre,
+                        consultorio = consultorio.text.toString().trim()
                     )
                     if (error != null) {
                         Toast.makeText(this@menuAdministrador, error, Toast.LENGTH_SHORT).show()
                     } else {
                         dialogo.dismiss()
-                        listagestion_medicos_admin = agendaAdm.medicosAdm()
-                        pintarMedicos(findViewById<EditText>(R.id.txtBuscarMedicoEspec).text.toString())
+                        val filtroActual = findViewById<EditText>(R.id.txtBuscarMedicoEspec)
+                            .text.toString().trim()
+                        cargarMedicos(filtroActual)
                     }
                 }
             }
@@ -445,19 +488,6 @@ class menuAdministrador : AppCompatActivity() {
                 abrirPermisosRol(nombreRol)
             }
         }
-    }
-    private fun mostrarDetalleRol(rol: String, lista: List<dataUsuariosAdmin>) {
-        val detalle = if (lista.isEmpty()) {
-            "No hay usuarios registrados con el rol $rol."
-        } else {
-            lista.joinToString("\n") { "• ${it.nombre} (${it.rol})" }
-        }
-
-        AlertDialog.Builder(this)
-            .setTitle("Usuarios - $rol")
-            .setMessage(detalle)
-            .setPositiveButton("Aceptar", null)
-            .show()
     }
     private fun aviso(error: Throwable) {
         Toast.makeText(this, error.message ?: "No se pudo consultar el servidor", Toast.LENGTH_LONG).show()

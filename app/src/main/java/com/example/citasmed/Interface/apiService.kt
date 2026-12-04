@@ -6,6 +6,7 @@ import com.example.citasmed.Modelo.dataEspecialidad
 import com.example.citasmed.Modelo.dataHorario
 import com.example.citasmed.Modelo.dataPaciente
 import com.example.citasmed.Modelo.dataRespuesta
+import com.example.citasmed.Modelo.dataRespuestaBuscar
 import com.example.citasmed.Modelo.dataUsuarios
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
@@ -110,5 +111,17 @@ interface apiService {
         @Field("correo") correo: String,
         @Field("contrasena") contrasena: String,
         @Field("telefono") telefono: String
+    ): dataRespuesta
+    @FormUrlEncoded
+    @POST("buscar_medicos.php")
+    suspend fun buscarMedicos(
+        @Field("buscar") buscar: String
+    ): dataRespuestaBuscar
+    @FormUrlEncoded
+    @POST("actualizar_especialidad.php") // ajusta el nombre real de tu archivo PHP
+    suspend fun actualizarEspecialidad(
+        @Field("id_especialidad") idEspecialidad: Int, // o String si así lo mandas
+        @Field("nombre") nombre: String,
+        @Field("descripcion") descripcion: String
     ): dataRespuesta
 }

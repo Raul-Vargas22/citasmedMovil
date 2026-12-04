@@ -2,11 +2,8 @@ package com.example.citasmed.Presentador
 
 import com.example.citasmed.Modelo.clsModeloAdmin
 import com.example.citasmed.Modelo.clsModeloAgendaAdmin
-import com.example.citasmed.Modelo.clsModeloAgendaEmpleado
 import com.example.citasmed.Modelo.dataCitaActivasAdm
 import com.example.citasmed.Modelo.dataEspecialidadHorariosAdmin
-import com.example.citasmed.Modelo.dataMedicoAdmin
-import com.example.citasmed.Modelo.dataPacienteEmpleado
 
 class clsPresentadorAgendaAdm {
     private val agenda = clsModeloAgendaAdmin()
