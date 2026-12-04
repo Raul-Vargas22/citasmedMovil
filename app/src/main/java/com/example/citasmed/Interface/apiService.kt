@@ -77,6 +77,14 @@ interface apiService {
 
     @FormUrlEncoded
     @POST("registrar_horario.php")
+    suspend fun registrarHorarioAdministrador(
+        @Field("id_medico") idMedico: Int,
+        @Field("fecha") fecha: String,
+        @Field("hora") hora: String
+    ): Response<JsonElement>
+
+    @FormUrlEncoded
+    @POST("registrar_horario.php")
     suspend fun registrarHorario(
         @Field("id_medico") idMedico: Int,
         @Field("fecha") fecha: String,
@@ -151,7 +159,6 @@ interface apiService {
         @Field("telefono") telefono: String,
         @Field("fecha_nacimiento") fechaNacimiento: String
     ): dataRespuesta
-    // Compatibilidad con el módulo de empleados
 
     @GET("buscar_paciente.php")
     suspend fun buscarPaciente(
@@ -167,6 +174,26 @@ interface apiService {
     @FormUrlEncoded
     @POST("actualizar_paciente.php")
     suspend fun actualizarPaciente(
+        @FieldMap datos: Map<String, String>
+    ): Response<JsonElement>
+    @GET("obtener_citas.php")
+    suspend fun obtenerCitasEmpleadoJson(): Response<JsonElement>
+
+    @GET("obtener_medico.php")
+    suspend fun obtenerMedicosEmpleadoJson(): Response<JsonElement>
+
+    @GET("obtener_horarios.php")
+    suspend fun obtenerHorariosEmpleadoJson(
+        @Query("id_medico") idMedico: Int
+    ): Response<JsonElement>
+
+    @GET("obtener_especialidades.php")
+    suspend fun obtenerEspecialidadesEmpleadoJson(): Response<JsonElement>
+
+
+    @FormUrlEncoded
+    @POST("registrar_cita.php")
+    suspend fun registrarCitaEmpleado(
         @FieldMap datos: Map<String, String>
     ): Response<JsonElement>
 }

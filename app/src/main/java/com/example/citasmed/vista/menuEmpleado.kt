@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.util.Log
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -20,7 +21,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.citasmed.Modelo.clsModeloEmpleado
+import com.example.citasmed.Modelo.clsModelo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,8 @@ import com.example.citasmed.Modelo.dataHorarioEmpleado
 import com.example.citasmed.Modelo.dataCitaEmpleado
 import com.example.citasmed.Presentador.clsPresentadorAgendaEmpleado
 import com.example.citasmed.Presentador.clsPresentadorEmpleado
+import com.example.citasmed.Modelo.FechasCitas
+import com.example.citasmed.Modelo.RespuestaEmpleado
 
 class menuEmpleado : AppCompatActivity() {
     private val presentador = clsPresentadorEmpleado()
@@ -46,16 +49,27 @@ class menuEmpleado : AppCompatActivity() {
     private var solicitudPacientes: Job? = null
     private var solicitudCitas: Job? = null
     private var solicitudMedicos: Job? = null
+    private var cargandoFormularioCita = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        mostrarInicio()
+        try {
+            mostrarInicio()
+        } catch (e: Exception) {
+            Log.e("CITASMED_EMPLEADO", "Error al abrir el menú", e)
+            AlertDialog.Builder(this)
+                .setTitle("No se pudo abrir Empleado")
+                .setMessage(RespuestaEmpleado.mensaje(e))
+                .setPositiveButton("Reintentar") { _, _ -> mostrarInicio() }
+                .setNegativeButton("Salir") { _, _ -> finish() }
+                .show()
+        }
     }
 
     private fun abrir(layout: Int, seccion: Int) {
-        if (seccion != 1) solicitudPacientes?.cancel()
-        if (seccion != 2) solicitudCitas?.cancel()
-        if (seccion != 3) solicitudMedicos?.cancel()
+        solicitudPacientes?.cancel()
+        solicitudCitas?.cancel()
+        solicitudMedicos?.cancel()
         pantalla = seccion
         setContentView(layout)
         findViewById<TextView>(R.id.txtCerrarSesionEmpleado).setOnClickListener {
@@ -104,6 +118,7 @@ class menuEmpleado : AppCompatActivity() {
             }
             override fun afterTextChanged(s: Editable?) {}
         })
+        findViewById<TextView>(R.id.txtCantidadPacientesEmpleado).text = "Cargando pacientes..."
         cargarPacientes("")
     }
 
@@ -119,7 +134,7 @@ class menuEmpleado : AppCompatActivity() {
             } catch (e: Exception) {
                 if (pantalla == 1) {
                     findViewById<TextView>(R.id.txtCantidadPacientesEmpleado).text = "Error al consultar"
-                    Toast.makeText(this@menuEmpleado, e.message ?: "Error de conexión", Toast.LENGTH_LONG).show()
+                    aviso(e)
                 }
             }
         }
@@ -188,15 +203,27 @@ class menuEmpleado : AppCompatActivity() {
                 contenedor.addView(this)
             }
         }
-        val nombre = campo("Nombre", paciente?.nombre.orEmpty())
-        val apellidos = campo("Apellidos", paciente?.apellidos.orEmpty())
+        val nombre = campo("Nombre(s)", paciente?.nombre.orEmpty())
+        val apellidosGuardados = paciente?.apellidos.orEmpty().trim()
+        val partesApellidos = apellidosGuardados.split(Regex("\\s+")).filter { it.isNotBlank() }
+        val paternoActual = if (partesApellidos.size > 1) partesApellidos.dropLast(1).joinToString(" ")
+                            else partesApellidos.firstOrNull().orEmpty()
+        val maternoActual = if (partesApellidos.size > 1) partesApellidos.last() else ""
+        if (paciente != null) {
+            contenedor.addView(TextView(this).apply {
+                text = "Revisa los apellidos antes de guardar: en la base de datos están almacenados juntos."
+                textSize = 12f
+                setPadding(0, dp(10), 0, dp(4))
+            })
+        }
+        val apellidoPaterno = campo("Apellido paterno", paternoActual)
+        val apellidoMaterno = campo("Apellido materno", maternoActual)
         val correo = campo("Correo electrónico", paciente?.correo.orEmpty()).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
         }
         val telefono = campo("Teléfono (10 dígitos)", paciente?.telefono.orEmpty()).apply {
             inputType = InputType.TYPE_CLASS_PHONE
         }
-        val curp = campo("CURP (opcional)", paciente?.curp.orEmpty())
         val nacimiento = campo("Fecha de nacimiento (AAAA-MM-DD)", paciente?.fechaNacimiento.orEmpty())
         val nuevaClave = if (paciente == null) campo("Contraseña (mínimo 8 caracteres)", "").apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -214,17 +241,27 @@ class menuEmpleado : AppCompatActivity() {
                 boton.isEnabled = false
                 scope.launch {
                     val error = presentador.guardarPaciente(
-                        paciente, nombre.text.toString(), apellidos.text.toString(),
-                        correo.text.toString(), telefono.text.toString(),
-                        curp.text.toString(), nacimiento.text.toString(), nuevaClave?.text?.toString().orEmpty()
+                        paciente, nombre.text.toString(), apellidoPaterno.text.toString(),
+                        apellidoMaterno.text.toString(), correo.text.toString(),
+                        telefono.text.toString(), nacimiento.text.toString(),
+                        nuevaClave?.text?.toString().orEmpty()
                     )
-                    boton.isEnabled = true
-                    if (error != null) {
-                        Toast.makeText(this@menuEmpleado, error, Toast.LENGTH_LONG).show()
-                    } else {
-                        dialogo.dismiss()
-                        Toast.makeText(this@menuEmpleado, if (paciente == null) "Paciente registrado" else "Datos actualizados", Toast.LENGTH_SHORT).show()
-                        cargarPacientes(findViewById<EditText>(R.id.txtBuscarPacienteEmpleado).text.toString())
+                    if (!isFinishing && !isDestroyed) {
+                        boton.isEnabled = true
+                        if (error != null) {
+                            Toast.makeText(this@menuEmpleado, error, Toast.LENGTH_LONG).show()
+                        } else {
+                            dialogo.dismiss()
+                            Toast.makeText(this@menuEmpleado,
+                                if (paciente == null) "Paciente registrado" else "Datos actualizados",
+                                Toast.LENGTH_SHORT).show()
+                            if (pantalla == 1) {
+                                val busqueda = findViewById<EditText>(R.id.txtBuscarPacienteEmpleado)?.text?.toString().orEmpty()
+                                cargarPacientes(busqueda)
+                            } else if (pantalla == 0) {
+                                cargarResumen()
+                            }
+                        }
                     }
                 }
             }
@@ -233,31 +270,32 @@ class menuEmpleado : AppCompatActivity() {
     }
 
 
-    // Datos para las tarjetas del inicio
     private fun cargarResumen() {
         scope.launch {
             try {
                 val pacientes = agenda.pacientes()
-                if (pantalla == 0) findViewById<TextView>(R.id.txtTotalPacientesEmpleado).text = pacientes.size.toString()
-            } catch (_: Exception) { /* Se mantiene la información anterior */ }
-            try {
+                if (pantalla == 0) {
+                    findViewById<TextView>(R.id.txtTotalPacientesEmpleado).text = pacientes.size.toString()
+                }
                 val citas = agenda.citas()
+                if (pantalla == 0) {
+                    findViewById<TextView>(R.id.txtResumenCitasEmpleado).text = citas.count {
+                        (it.estado == "pendiente" || it.estado == "confirmada") && citaFutura(it)
+                    }.toString()
+                }
                 val medicos = agenda.medicos()
                 if (pantalla == 0) {
-                    findViewById<TextView>(R.id.txtResumenCitasEmpleado).text =
-                        citas.count { it.estado == "pendiente" || it.estado == "confirmada" }.toString()
                     findViewById<TextView>(R.id.txtResumenMedicosEmpleado).text = medicos.size.toString()
                 }
+                val especialidades = agenda.contarEspecialidades()
+                if (pantalla == 0) {
+                    findViewById<TextView>(R.id.txtResumenEspecialidadesEmpleado).text = especialidades.toString()
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 if (pantalla == 0) aviso(e)
             }
-            try {
-                val respuesta = com.example.citasmed.Modelo.Retrofit.apiservice.obtenerEspecialidades()
-                val json = respuesta.body() as? kotlinx.serialization.json.JsonArray
-                if (pantalla == 0 && respuesta.isSuccessful && json != null) {
-                    findViewById<TextView>(R.id.txtResumenEspecialidadesEmpleado).text = json.size.toString()
-                }
-            } catch (_: Exception) { /* Si falla, se puede seguir usando el menú */ }
         }
     }
 
@@ -273,6 +311,7 @@ class menuEmpleado : AppCompatActivity() {
             }
             override fun afterTextChanged(s: Editable?) {}
         })
+        findViewById<TextView>(R.id.txtEstadoCitasEmpleado).text = "Cargando citas..."
         cargarCitas("")
     }
 
@@ -304,16 +343,24 @@ class menuEmpleado : AppCompatActivity() {
             tarjeta.addView(etiqueta("${cita.especialidad} | ${cita.fecha} ${cita.hora.take(5)}"))
             tarjeta.addView(etiqueta("Estado: ${cita.estado} · ${cita.motivo}"))
             if (cita.estado == "pendiente" || cita.estado == "confirmada") {
-                val botones = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                botones.addView(boton("Reprogramar") { reprogramarCita(cita) },
-                    LinearLayout.LayoutParams(0, dp(44), 1f))
-                botones.addView(boton("Cancelar") { confirmarCancelacion(cita) },
-                    LinearLayout.LayoutParams(0, dp(44), 1f))
-                tarjeta.addView(botones)
+                if (citaFutura(cita)) {
+                    val botones = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                    botones.addView(boton("Reprogramar") { reprogramarCita(cita) },
+                        LinearLayout.LayoutParams(0, dp(44), 1f))
+                    botones.addView(boton("Cancelar") { confirmarCancelacion(cita) },
+                        LinearLayout.LayoutParams(0, dp(44), 1f))
+                    tarjeta.addView(botones)
+                } else {
+                    tarjeta.addView(etiqueta("La fecha de esta cita ya pasó; no se puede cancelar ni reprogramar"))
+                }
             }
             contenedor.addView(tarjeta, separacion())
         }
         if (citas.isEmpty()) contenedor.addView(etiqueta("No se encontraron citas"))
+    }
+
+    private fun citaFutura(cita: dataCitaEmpleado): Boolean {
+        return FechasCitas.esFutura(cita.fecha, cita.hora)
     }
 
     private fun mostrarMedicos() {
@@ -328,6 +375,8 @@ class menuEmpleado : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
         solicitudMedicos?.cancel()
+        listaMedicos = emptyList()
+        findViewById<TextView>(R.id.txtEstadoMedicosEmpleado).text = "Cargando médicos..."
         solicitudMedicos = scope.launch {
             try {
                 listaMedicos = agenda.medicos()
@@ -365,7 +414,7 @@ class menuEmpleado : AppCompatActivity() {
             try {
                 val horarios = agenda.horarios(medico.id)
                 val contenido = horarios.take(50).joinToString("\n") { it.etiqueta }
-                    .ifBlank { "No hay horarios disponibles" }
+                    .ifBlank { "No hay horarios futuros y libres para este médico. El administrador necesita registrar nuevos horarios." }
                 AlertDialog.Builder(this@menuEmpleado)
                     .setTitle("Horarios de ${medico.nombreCompleto}")
                     .setMessage(contenido)
@@ -375,10 +424,14 @@ class menuEmpleado : AppCompatActivity() {
     }
 
     private fun formularioCita() {
+        if (cargandoFormularioCita) return
+        cargandoFormularioCita = true
+        val seccionActual = pantalla
         scope.launch {
             try {
                 val pacientes = agenda.pacientes()
                 val medicos = agenda.medicos()
+                if (pantalla != seccionActual || isFinishing || isDestroyed) return@launch
                 if (pacientes.isEmpty() || medicos.isEmpty()) {
                     Toast.makeText(this@menuEmpleado,
                         "Necesitas al menos un paciente y un médico", Toast.LENGTH_LONG).show()
@@ -453,8 +506,13 @@ class menuEmpleado : AppCompatActivity() {
                     }
                 }
                 dialogo.show()
-            } catch (e: CancellationException) { throw e }
-              catch (e: Exception) { aviso(e) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                aviso(e)
+            } finally {
+                cargandoFormularioCita = false
+            }
         }
     }
 
@@ -463,7 +521,10 @@ class menuEmpleado : AppCompatActivity() {
             try {
                 val horarios = agenda.horarios(idMedico)
                 if (horarios.isEmpty()) {
-                    Toast.makeText(this@menuEmpleado, "No hay horarios disponibles para este médico", Toast.LENGTH_LONG).show()
+                    AlertDialog.Builder(this@menuEmpleado)
+                        .setTitle("Sin horarios disponibles")
+                        .setMessage("Este médico no tiene horarios futuros y libres. Solicita al administrador registrar nuevos horarios antes de agendar o reprogramar.")
+                        .setPositiveButton("Entendido", null).show()
                     return@launch
                 }
                 AlertDialog.Builder(this@menuEmpleado)
@@ -510,7 +571,8 @@ class menuEmpleado : AppCompatActivity() {
     }
 
     private fun aviso(error: Throwable) {
-        Toast.makeText(this, error.message ?: "No se pudo consultar el servidor", Toast.LENGTH_LONG).show()
+        if (isFinishing || isDestroyed) return
+        Toast.makeText(this, RespuestaEmpleado.mensaje(error), Toast.LENGTH_LONG).show()
     }
 
     private fun tarjeta() = LinearLayout(this).apply {
