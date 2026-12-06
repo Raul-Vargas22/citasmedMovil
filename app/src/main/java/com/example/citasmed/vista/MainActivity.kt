@@ -1,98 +1,85 @@
+
 package com.example.citasmed.vista
 
-import android.os.Bundle
-import android.view.View
 import android.content.Intent
+import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
-import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import com.example.citasmed.Presentador.clsPresentadorLogin
 import com.example.citasmed.R
-import com.example.citasmed.Presentador.clsPresentador
-import com.example.citasmed.vista.menuPaciente
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var txtUsuario: EditText
     private lateinit var txtContra: EditText
+    private lateinit var txtMostrarPerfiles: TextView
     private lateinit var btnInicioSesion: Button
     private lateinit var btnSalir: Button
-    private lateinit var opcPerfiles: Spinner
-
-   // private lateinit var presentador: clsPresentador
+    private lateinit var presentador: clsPresentadorLogin
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-
-        if (android.os.Build.VERSION.SDK_INT >= 37) {
-            val permiso = "android.permission.ACCESS_LOCAL_NETWORK"
-
-            if (checkSelfPermission(permiso) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(arrayOf(permiso), 100)
-            }
-        }
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(
-                systemBars.left,
-                systemBars.top,
-                systemBars.right,
-                systemBars.bottom
-            )
-            insets
-        }
 
         txtUsuario = findViewById(R.id.txtUsuario)
         txtContra = findViewById(R.id.txtContra)
-        btnSalir = findViewById(R.id.btnSalir)
+        txtMostrarPerfiles = findViewById(R.id.txtMostrarPerfiles)
         btnInicioSesion = findViewById(R.id.btnInicioSesion)
-        opcPerfiles = findViewById(R.id.opcPerfiles)
+        btnSalir = findViewById(R.id.btnSalir)
 
-        //presentador = clsPresentador(this)
+        presentador = clsPresentadorLogin(this)
 
-        btnInicioSesion.setOnClickListener(this::ejecutarInicioSesion)
+        txtMostrarPerfiles.text =
+            "Paciente  |  Médico  |  Empleado  |  Administrador"
+
+        btnInicioSesion.setOnClickListener {
+            val correo = txtUsuario.text.toString().trim()
+            val contrasena = txtContra.text.toString().trim()
+
+            presentador.realizarLogin(
+                correo,
+                contrasena,
+                "automatico"
+            )
+        }
 
         btnSalir.setOnClickListener {
             finish()
         }
     }
 
-    fun ejecutarInicioSesion(v: View) {
-        val usuario = txtUsuario.text.toString()
-        val contra = txtContra.text.toString()
-        val perfil = opcPerfiles.selectedItem.toString()
+    fun abrirVentana(perfil: String, idMedico: Int = 0) {
 
-        if (usuario.isBlank() || contra.isBlank()) {
-            mostrarMensaje("Ingresa usuario y contraseña")
-            return
-        }
-
-        //presentador.inicioSesion(usuario, contra, perfil)
-    }
-
-    fun abrirVentana(perfil: String) {
-        val destino = when (perfil) {
-            "Administrador" -> menuAdministrador::class.java
-            "Doctor" -> menuDoctor::class.java
-            "Empleado" -> menuEmpleado::class.java
-            "Paciente" -> menuPaciente::class.java
+        val destino = when (perfil.lowercase()) {
+            "administrador" -> menuAdministrador::class.java
+            "medico" -> menuDoctor::class.java
+            "personal_asistencia_medica", "empleado" -> menuEmpleado::class.java
+            "paciente" -> menuPaciente::class.java
             else -> {
-                mostrarMensaje("Selecciona un perfil válido")
+                mostrarMensaje("Perfil no válido")
                 return
             }
         }
 
-        startActivity(Intent(this, destino))
+        val intent = Intent(this, destino)
+
+        if (perfil.lowercase() == "medico") {
+            if (idMedico <= 0) {
+                mostrarMensaje("ID médico inválido")
+                return
+            }
+
+            intent.putExtra("ID_MEDICO", idMedico)
+        }
+
+        startActivity(intent)
+        finish()
     }
 
     fun mostrarMensaje(mensaje: String) {
-        Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
     }
 }

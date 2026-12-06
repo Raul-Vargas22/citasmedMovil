@@ -1,3 +1,4 @@
+
 package com.example.citasmed.Modelo
 
 import com.example.citasmed.Red.Retrofit

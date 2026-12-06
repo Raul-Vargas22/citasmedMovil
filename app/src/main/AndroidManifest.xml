@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <application
         android:allowBackup="true"
@@ -15,64 +14,31 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Citasmed"
         android:usesCleartextTraffic="true">
+
         <activity
             android:name=".vista.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".vista.registroPaciente"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".vista.menuAdministrador"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".vista.menuDoctor"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".vista.menuEmpleado"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".vista.E"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".vista.menuEspecialidadesHorariosAdmin"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".vista.gestion_medicos_admin"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".vista.resgistroEspecialidadHorario"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".vista.usuariosPermisosAdmin"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".vista.nuevaCitaPaciente"
-            android:exported="false" />
-        <activity
-            android:name=".vista.misCitasPaciente"
-            android:exported="false" />
-        <activity
-            android:name=".vista.medicosPaciente"
-            android:exported="false" />
-        <activity
-            android:name=".vista.menuPaciente"
-            android:exported="false" />
+
+        <activity android:name=".vista.registroPaciente" android:exported="false" />
+        <activity android:name=".vista.menuAdministrador" android:exported="false" />
+        <activity android:name=".vista.menuDoctor" android:exported="false" />
+        <activity android:name=".vista.citasMedico" android:exported="false" />
+        <activity android:name=".vista.menuEmpleado" android:exported="false" />
+        <activity android:name=".vista.menuEspecialidadesHorariosAdmin" android:exported="false" />
+        <activity android:name=".vista.gestion_medicos_admin" android:exported="false" />
+        <activity android:name=".vista.resgistroEspecialidadHorario" android:exported="false" />
+        <activity android:name=".vista.usuariosPermisosAdmin" android:exported="false" />
+        <activity android:name=".vista.nuevaCitaPaciente" android:exported="false" />
+        <activity android:name=".vista.misCitasPaciente" android:exported="false" />
+        <activity android:name=".vista.medicosPaciente" android:exported="false" />
+        <activity android:name=".vista.menuPaciente" android:exported="false" />
+
     </application>
 
 </manifest>

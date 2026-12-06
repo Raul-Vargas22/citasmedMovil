@@ -29,7 +29,7 @@ class clsModelo {
             id_usuario = objeto.getValue("id_usuario").jsonPrimitive.int,
             nombre = objeto.getValue("nombre").jsonPrimitive.content,
             rol = objeto.getValue("rol").jsonPrimitive.content,
-            token = objeto.getValue("token").jsonPrimitive.content,
+           // token = objeto.getValue("token").jsonPrimitive.content,
             exito = true,
             apellidos = objeto["apellidos"]?.jsonPrimitive?.content ?: "",
             correo = objeto["correo"]?.jsonPrimitive?.content ?: "",

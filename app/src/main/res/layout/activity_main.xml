@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#EAF4FA">
+
     <ScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -14,12 +15,14 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="18dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -31,6 +34,7 @@
                 android:paddingEnd="23dp"
                 android:paddingTop="27dp"
                 android:paddingBottom="26dp">
+
                 <ImageView
                     android:id="@+id/imageView"
                     android:layout_width="76dp"
@@ -38,6 +42,7 @@
                     android:src="@drawable/logo"
                     android:contentDescription="Logotipo CITASMED"
                     android:scaleType="fitCenter" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -46,6 +51,7 @@
                     android:textColor="#2A536D"
                     android:textSize="18sp"
                     android:textStyle="bold" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -55,6 +61,7 @@
                     android:textStyle="bold"
                     android:textSize="10sp"
                     android:textColor="#438CAC" />
+
                 <TextView
                     android:id="@+id/txtTitulo"
                     android:layout_width="match_parent"
@@ -64,6 +71,7 @@
                     android:text="Iniciar sesión"
                     android:textColor="#243E4C"
                     android:textSize="27sp" />
+
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -72,6 +80,7 @@
                     android:text="Elige tu perfil para iniciar sesión."
                     android:textSize="12sp"
                     android:textColor="#7D8E9A" />
+
                 <TextView
                     android:id="@+id/txtPerfil"
                     android:layout_width="match_parent"
@@ -81,15 +90,20 @@
                     android:textStyle="bold"
                     android:textSize="12sp"
                     android:textColor="#263F4F" />
-                <Spinner
-                    android:id="@+id/opcPerfiles"
+
+                <TextView
+                    android:id="@+id/txtMostrarPerfiles"
                     android:layout_width="match_parent"
-                    android:layout_height="47dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
-                    android:spinnerMode="dialog"
-                    android:entries="@array/perfiles"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp" />
+                    android:background="@drawable/cm_campo"
+                    android:padding="13dp"
+                    android:hint="Paciente  |  Médico  |  Empleado  |  Administrador"
+                    android:textColor="#263F4F"
+                    android:textSize="13sp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="4dp" />
+
                 <TextView
                     android:id="@+id/textView2"
                     android:layout_width="match_parent"
@@ -99,6 +113,7 @@
                     android:textColor="#263F4F"
                     android:textStyle="bold"
                     android:textSize="12sp" />
+
                 <EditText
                     android:id="@+id/txtUsuario"
                     android:layout_width="match_parent"
@@ -113,6 +128,7 @@
                     android:textColor="#263F4F"
                     android:textColorHint="#92A3AE"
                     android:textSize="14sp" />
+
                 <TextView
                     android:id="@+id/textView3"
                     android:layout_width="match_parent"
@@ -122,6 +138,7 @@
                     android:textStyle="bold"
                     android:textColor="#263F4F"
                     android:textSize="12sp" />
+
                 <EditText
                     android:id="@+id/txtContra"
                     android:layout_width="match_parent"
@@ -136,6 +153,7 @@
                     android:textColor="#263F4F"
                     android:textColorHint="#92A3AE"
                     android:textSize="14sp" />
+
                 <Button
                     android:id="@+id/btnInicioSesion"
                     android:layout_width="match_parent"
@@ -148,6 +166,7 @@
                     android:textAllCaps="false"
                     android:textStyle="bold"
                     android:textSize="14sp" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -155,12 +174,14 @@
                     android:text="¿No tienes una cuenta? Crear cuenta"
                     android:textSize="12sp"
                     android:textColor="#6B869A" />
+
                 <Button
                     android:id="@+id/btnSalir"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:visibility="gone"
                     android:text="Salir de la aplicación" />
+
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

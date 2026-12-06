@@ -1,3 +1,4 @@
+
 package com.example.citasmed.Interface
 
 import com.example.citasmed.Modelo.dataCita
@@ -7,14 +8,14 @@ import com.example.citasmed.Modelo.dataHorario
 import com.example.citasmed.Modelo.dataPaciente
 import com.example.citasmed.Modelo.dataRespuesta
 import com.example.citasmed.Modelo.dataUsuarios
+import kotlinx.serialization.json.JsonElement
+import retrofit2.Response
 import retrofit2.http.Field
+import retrofit2.http.FieldMap
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
-import retrofit2.Response
-import kotlinx.serialization.json.JsonElement
-import retrofit2.http.FieldMap
 import retrofit2.http.QueryMap
 
 interface apiService {
@@ -22,9 +23,14 @@ interface apiService {
     @GET("obtener_citas.php")
     suspend fun obtenerCitas(): List<dataCita>
 
+    @GET("obtener_citas.php")
+    suspend fun obtenerCitasDoctor(
+        @Query("id_medico") idMedico: Int
+    ): List<dataCita>
+
     @GET("detalle_citas.php")
     suspend fun detalleCita(
-        @Query(value = "cita_id") citaId: Int
+        @Query("cita_id") citaId: Int
     ): List<dataCita>
 
     @GET("obtener_especialidades.php")
@@ -40,13 +46,15 @@ interface apiService {
     suspend fun obtenerMedico(
         @Query("id_especialidad") idEspecialidad: Int
     ): List<dataDoctor>
+
     @GET("obtener_medico.php")
     suspend fun obtenerMedicoPorId(
         @Query("id_medico") idMedico: Int
     ): List<dataDoctor>
+
     @GET("obtener_paciente.php")
     suspend fun obtenerPaciente(
-        @Query(value = "paciente_id") pacienteId: Int
+        @Query("paciente_id") pacienteId: Int
     ): List<dataPaciente>
 
     @GET("obtener_usuarios.php")
@@ -118,6 +126,7 @@ interface apiService {
         @Field("contrasena") contrasena: String,
         @Field("telefono") telefono: String
     ): dataRespuesta
+
     @FormUrlEncoded
     @POST("cancelar_cita.php")
     suspend fun cancelarCita(
@@ -132,14 +141,17 @@ interface apiService {
         @Field("hora") hora: String
     ): Response<JsonElement>
 
-    @GET("obtener_citas.php")
-    suspend fun obtenerCitasDoctor(
-        @Query("id_medico") idMedico: Int
-    ): List<dataCita>
     @GET("buscar_paciente.php")
     suspend fun buscarPaciente(
         @Query("buscar") texto: String
     ): Response<JsonElement>
+
+    @FormUrlEncoded
+    @POST("registrar_paciente.php")
+    suspend fun registrarPaciente(
+        @FieldMap datos: Map<String, String>
+    ): Response<JsonElement>
+
     @FormUrlEncoded
     @POST("actualizar_paciente.php")
     suspend fun actualizarPaciente(
@@ -151,18 +163,6 @@ interface apiService {
         @Field("telefono") telefono: String,
         @Field("fecha_nacimiento") fechaNacimiento: String
     ): dataRespuesta
-    // Compatibilidad con el módulo de empleados
-
-    @GET("buscar_paciente.php")
-    suspend fun buscarPaciente(
-        @QueryMap parametros: Map<String, String>
-    ): Response<JsonElement>
-
-    @FormUrlEncoded
-    @POST("registrar_paciente.php")
-    suspend fun registrarPaciente(
-        @FieldMap datos: Map<String, String>
-    ): Response<JsonElement>
 
     @FormUrlEncoded
     @POST("actualizar_paciente.php")

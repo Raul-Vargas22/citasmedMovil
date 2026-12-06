@@ -1,16 +1,15 @@
 package com.example.citasmed.vista
 
 import android.os.Bundle
-import android.view.View
 import android.widget.EditText
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.example.citasmed.R
 
 class medicosPaciente : AppCompatActivity() {
 
     private lateinit var txtBuscarMedico: EditText
-    private lateinit var txtRegresarMedicos: android.widget.TextView
-    private lateinit var navegacion: clsNavegacionPaciente
+    private lateinit var txtRegresarMedicos: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -18,14 +17,9 @@ class medicosPaciente : AppCompatActivity() {
 
         txtBuscarMedico = findViewById(R.id.txtBuscarMedico)
         txtRegresarMedicos = findViewById(R.id.txtRegresarMedicos)
-        txtRegresarMedicos.setOnClickListener(this::ejecutarRegresar)
-        navegacion = clsNavegacionPaciente(this)
-        navegacion.configurarNavegacion()
+
+        txtRegresarMedicos.setOnClickListener {
+            finish()
+        }
     }
-
-    private fun ejecutarRegresar(v: View) {
-        finish()
-    }
-
-
 }
