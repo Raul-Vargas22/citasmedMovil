@@ -8,7 +8,7 @@ class clsPresentadorAdmin {
     private val modeloAdmin = clsModeloAdmin()
 
     suspend fun buscarMedicos(texto: String): List<dataDoctor> =
-        modeloAdmin.buscarMedicos(texto)
+        modeloAdmin.buscarMedicos(texto, )
 
     suspend fun guardarMedico(
         medico: dataDoctor?,

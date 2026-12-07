@@ -9,6 +9,7 @@ import kotlinx.serialization.json.booleanOrNull
 import retrofit2.Response
 import kotlinx.serialization.json.JsonElement
 class clsModeloAdmin {
+    private val agenda = clsModeloAgendaAdmin()
     private fun campo(datos: JsonObject, nombre: String): String {
         val valor = datos[nombre]
         return if (valor == null || valor is JsonNull) "" else (valor as? JsonPrimitive)?.content.orEmpty()
@@ -17,60 +18,31 @@ class clsModeloAdmin {
         medico: dataDoctor?,
         datos: Map<String, String>
     ) {
+
         val nombre = datos["nombre"].orEmpty()
         val apellidos = datos["apellidos"].orEmpty()
-        val especialidad = datos["especialidad"].orEmpty()
-        val consultorio = datos["consultorio"].orEmpty()
 
-        val respuesta: dataRespuesta = if (medico == null) {
+        val respuesta: dataRespuesta =
             RedRetrofit.apiService.registrarMedico(
                 nombre = nombre,
                 apellidos = apellidos,
-                especialidad = especialidad,
-                consultorio = consultorio
+                correo = datos["correo"].orEmpty(),
+                contrasena = datos["contrasena"].orEmpty(),
+                idEspecialidad = datos["idEspecialidad"]?.toIntOrNull() ?: 0,
+                cedulaProfesional = datos["cedulaProfesional"].orEmpty(),
+                telefono = datos["telefono"].orEmpty(),
+                consultorio = datos["consultorio"].orEmpty()
             )
-        } else {
-            RedRetrofit.apiService.actualizarMedicos(
-                idMedico = medico.id,
-                nombre = nombre,
-                apellidos = apellidos,
-                especialidad = especialidad,
-                consultorio = consultorio
-            )
-        }
 
         if (!respuesta.exito) {
             error(respuesta.mensaje.ifBlank { "No se pudo guardar el médico" })
         }
     }
-    private suspend fun actualizarMedicos(
-        medico: dataDoctor,
-        datos: Map<String, String>
-    ) {
-        val respuesta: dataRespuesta = RedRetrofit.apiService.actualizarMedicos(
-            idMedico = medico.id,
-            nombre = datos["nombre"].orEmpty(),
-            apellidos = datos["apellidos"].orEmpty(),
-            especialidad = datos["especialidad"].orEmpty(),
-            consultorio = datos["consultorio"].orEmpty()
-        )
+    suspend fun buscarMedicos(nombre: String): List<dataDoctor> {
+        val lista = agenda.consultarMedicos()
 
-        if (!respuesta.exito) {
-            error(respuesta.mensaje.ifBlank { "No se pudo actualizar el médico" })
+        return lista.filter {
+            it.nombre.contains(nombre, ignoreCase = true)
         }
-    }
-    suspend fun buscarMedicos(texto: String): List<dataDoctor> {
-        val resp = RedRetrofit.apiService.buscarMedicos(buscar = texto.trim())
-        if (!resp.exito || resp.id_medico == null) {
-            return emptyList()
-        }
-        return listOf(
-            dataDoctor(
-                id = resp.id_medico,
-                nombre = resp.nombre.orEmpty(),
-                especialidad = resp.especilidad.orEmpty(),
-                consultorio = ""
-            )
-        )
     }
 }
